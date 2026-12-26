@@ -672,7 +672,7 @@
       <section id="set" class="hide">
         <h2 class="lh" style="margin-top: 0">Sozlamalar</h2>
 <div class="card"><b>Javob izohlari</b><button class="btn" id="exb" style="width:100%"></button></div>
-<div class="card"><button class="btn" id="ish" style="width:100%" onclick="document.getElementById('bk').click()">Qo‘llanmani ko‘rsatish</button></div>
+<div class="card"><button class="btn" id="ish" style="width:100%">Qo‘llanmani ko‘rsatish</button></div>
         <div class="card">
           <b>Ko‘rinish rejimi</b><button class="btn" id="thm" style="width: 100%"></button>
         </div>
@@ -7071,6 +7071,7 @@
           )
           .join("");
         $("wrong").classList.toggle("hide", !tw.length);
+        if (tq.length && !tw.length) salyut();
         view("result");
       }
       $("secs").onclick = (e) => {
@@ -7432,8 +7433,48 @@
     try { seen = localStorage.getItem("jh-intro") === "1"; } catch (e) {}
     box.classList.toggle("hide", seen);
     close.onclick = () => { box.classList.add("hide"); try { localStorage.setItem("jh-intro", "1"); } catch (e) {} };
-    document.getElementById("ish").onclick = () => { box.classList.remove("hide"); window.scrollTo(0, 0); };
+    document.getElementById("ish").onclick = () => { document.getElementById("bk").click(); box.classList.remove("hide"); window.scrollTo(0, 0); };
   })();
+</script>
+<script>
+  // ===== HAMMASI TO‘G‘RI BO‘LSA: SALYUT VA TABRIK =====
+  function salyut() {
+    const c = document.createElement("canvas"), x = c.getContext("2d");
+    const box = document.createElement("div");
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    c.style.cssText = "position:fixed;inset:0;width:100%;height:100%;z-index:50;pointer-events:none";
+    box.style.cssText = "position:fixed;left:50%;top:40%;translate:-50% -50%;z-index:51;width:min(85vw,340px);padding:22px;text-align:center;border-radius:18px;background:#111c3a;color:#fff;border:2px solid #ffd54a;cursor:pointer";
+    box.innerHTML = '<div style="font-size:56px">🏆⚖️</div><h2 style="margin:8px 0">Ajoyib! 100%</h2><p>Hukm: a’lo bilim. Shikoyat qilishga asos yo‘q!</p><small>Yopish uchun bosing</small>';
+    document.body.append(c, box);
+    if (!calm && box.animate) box.animate([{ scale: 0.2, rotate: "-12deg", opacity: 0 }, { scale: 1.1, rotate: "3deg" }, { scale: 1, rotate: "0deg", opacity: 1 }], { duration: 700, easing: "ease-out" });
+    let on = true;
+    const stop = () => { on = false; c.remove(); box.remove(); };
+    box.onclick = stop;
+    setTimeout(stop, 8000);
+    if (calm || !x) return;
+    c.width = innerWidth;
+    c.height = innerHeight;
+    let p = [], n = 0;
+    (function draw() {
+      if (!on) return;
+      if (n++ % 25 === 0) {
+        const cx = Math.random() * c.width, cy = Math.random() * c.height * 0.6, h = Math.random() * 360;
+        for (let i = 0; i < 70; i++) {
+          const a = (i / 70) * 6.283, v = 1 + Math.random() * 4;
+          p.push({ x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: 70, c: "hsl(" + (h + Math.random() * 40) + ",100%,55%)" });
+        }
+      }
+      x.clearRect(0, 0, c.width, c.height);
+      p = p.filter((s) => s.t-- > 0);
+      for (const s of p) {
+        s.x += s.vx; s.y += s.vy; s.vy += 0.05;
+        x.globalAlpha = s.t / 70;
+        x.fillStyle = s.c;
+        x.beginPath(); x.arc(s.x, s.y, 3, 0, 6.283); x.fill();
+      }
+      requestAnimationFrame(draw);
+    })();
+  }
 </script>
 </body>
 </html>
