@@ -7438,6 +7438,33 @@
 </script>
 <script>
   // ===== HAMMASI TO‘G‘RI BO‘LSA: SALYUT VA TABRIK =====
+  // Ovoz fayl talab qilmaydi: brauzerning o‘zi hosil qiladi. Ovozni to‘xtatuvchi funksiyani qaytaradi.
+  function ovoz() {
+    const A = window.AudioContext || window.webkitAudioContext;
+    if (!A) return () => {};
+    const a = new A();
+    a.resume();
+    const nota = (freq, start, len, type, vol) => {
+      const o = a.createOscillator(), g = a.createGain(), t = a.currentTime + start;
+      o.type = type;
+      o.frequency.setValueAtTime(freq, t);
+      g.gain.setValueAtTime(vol, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + len);
+      o.connect(g).connect(a.destination);
+      o.start(t);
+      o.stop(t + len);
+    };
+    // Fanfara: do, mi, sol, yuqori do
+    [523, 659, 784, 1047].forEach((f, i) => nota(f, i * 0.16, i === 3 ? 0.9 : 0.25, "triangle", 0.25));
+    // Salyut portlashlari
+    for (let k = 1; k <= 12; k++) {
+      const s = k * 0.45 + Math.random() * 0.15;
+      nota(90 + Math.random() * 60, s, 0.3, "square", 0.12);
+      for (let j = 0; j < 6; j++) nota(1500 + Math.random() * 2500, s + 0.08 + j * 0.04, 0.06, "sine", 0.05);
+    }
+    return () => { if (a.state !== "closed") a.close(); };
+  }
+
   function salyut() {
     const c = document.createElement("canvas"), x = c.getContext("2d");
     const box = document.createElement("div");
@@ -7448,7 +7475,8 @@
     document.body.append(c, box);
     if (!calm && box.animate) box.animate([{ scale: 0.2, rotate: "-12deg", opacity: 0 }, { scale: 1.1, rotate: "3deg" }, { scale: 1, rotate: "0deg", opacity: 1 }], { duration: 700, easing: "ease-out" });
     let on = true;
-    const stop = () => { on = false; c.remove(); box.remove(); };
+    const jim = ovoz();
+    const stop = () => { on = false; jim(); c.remove(); box.remove(); };
     box.onclick = stop;
     setTimeout(stop, 8000);
     if (calm || !x) return;
